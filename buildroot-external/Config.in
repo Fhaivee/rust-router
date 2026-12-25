@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_RUST_ROUTER_PATH/package/routerd/Config.in"

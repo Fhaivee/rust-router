@@ -1,0 +1,6 @@
+config BR2_PACKAGE_ROUTERD
+	bool "routerd"
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	help
+	  Rust userspace daemon for rust-router: DNS filtering
+	  forwarder and status web UI. Std-only, no crates.

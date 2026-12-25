@@ -1,0 +1,24 @@
+# Roadmap
+
+## M1 — QEMU proof of boot (current)
+- [x] routerd: DNS filter/forwarder + status UI, std-only Rust
+- [ ] Buildroot qemu_x86_64 image with routerd in rootfs overlay
+- [ ] Two-NIC QEMU test: WAN (user net) + LAN (tap/socket), NAT works
+- [ ] Client VM gets DNS answers, blocked domains return 0.0.0.0
+
+## M2 — Real router services
+- [ ] DHCP server in routerd (replace dnsmasq entirely)
+- [ ] Firewall manager: nftables rules generated from a Rust config
+- [ ] Blocklist auto-update (OISD/AdGuard lists, same as Oracle AdGuard)
+- [ ] DoH upstream instead of plain UDP forwarding
+- [ ] Config file + web UI to edit it, auth on the UI
+
+## M3 — Hardware
+- [ ] Pick target: x86 mini PC (easiest drivers) vs Pi vs OpenWrt router
+- [ ] hostapd Wi-Fi AP mode, WPA3
+- [ ] A/B rootfs updates with rollback (the security story)
+
+## Open decisions
+- Target hardware (blocks M3, not M1/M2)
+- Init: busybox init (current) vs writing a tiny Rust init as PID 1
+- Config format: TOML via crate vs hand-rolled parser to stay std-only
