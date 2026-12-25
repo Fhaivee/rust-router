@@ -11,8 +11,9 @@ Raspberry Pi, or an OpenWrt-class router).
 +--------------------------------------------------+
 | routerd (Rust, this repo)                        |
 |  - DNS filter/forwarder (UDP 53)                 |
+|  - DHCPv4 server (UDP 67, pool .100-.200)        |
 |  - status web UI (TCP 8080)                      |
-|  - later: DHCP, firewall manager, config UI      |
+|  - later: firewall manager, config UI            |
 +--------------------------------------------------+
 | Buildroot userland (busybox, nftables, iproute2, |
 | dropbear, hostapd later)                         |
@@ -37,8 +38,9 @@ replaceable in practice. Everything that makes the router *ours*
 ## Milestone 1 (current)
 
 Boot a QEMU x86_64 image with two NICs (WAN + LAN), NAT between them,
-routerd answering DNS on the LAN side with blocklist filtering, and a
-status page. No Wi-Fi yet — that comes with real hardware.
+routerd handing out LAN leases via DHCP (gateway + DNS = itself,
+192.168.50.1), answering DNS with blocklist filtering, and a status
+page. No Wi-Fi yet — that comes with real hardware.
 
 ## Safety rule
 

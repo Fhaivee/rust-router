@@ -3,6 +3,8 @@ case "$1" in
   start)
     echo "Starting routerd"
     ROUTERD_DNS_BIND=0.0.0.0:53 \
+    ROUTERD_DHCP_BIND=0.0.0.0:67 \
+    ROUTERD_LAN_IP=192.168.50.1 \
     ROUTERD_HTTP_BIND=0.0.0.0:8080 \
     ROUTERD_UPSTREAM=1.1.1.1:53 \
     ROUTERD_BLOCKLIST=/etc/routerd/blocklist.txt \

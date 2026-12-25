@@ -2,12 +2,13 @@
 
 ## M1 — QEMU proof of boot (current)
 - [x] routerd: DNS filter/forwarder + status UI, std-only Rust
+- [x] routerd: DHCPv4 server (pool 192.168.50.100-200, 12h leases,
+      gateway/DNS options point at routerd; no dnsmasq needed)
 - [ ] Buildroot qemu_x86_64 image with routerd in rootfs overlay
 - [ ] Two-NIC QEMU test: WAN (user net) + LAN (tap/socket), NAT works
-- [ ] Client VM gets DNS answers, blocked domains return 0.0.0.0
+- [ ] Client VM gets a DHCP lease + DNS answers, blocked domains return 0.0.0.0
 
 ## M2 — Real router services
-- [ ] DHCP server in routerd (replace dnsmasq entirely)
 - [ ] Firewall manager: nftables rules generated from a Rust config
 - [ ] Blocklist auto-update (OISD/AdGuard lists, same as Oracle AdGuard)
 - [ ] DoH upstream instead of plain UDP forwarding
