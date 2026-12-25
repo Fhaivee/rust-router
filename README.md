@@ -35,12 +35,49 @@ replaceable in practice. Everything that makes the router *ours*
   board overlay (init scripts, network bring-up, NAT rules)
 - `docs/ROADMAP.md` — milestones and open decisions
 
-## Milestone 1 (current)
+## Milestone 1 (done 2026-12-25, aarch64 QEMU)
 
-Boot a QEMU x86_64 image with two NICs (WAN + LAN), NAT between them,
-routerd handing out LAN leases via DHCP (gateway + DNS = itself,
-192.168.50.1), answering DNS with blocklist filtering, and a status
-page. No Wi-Fi yet — that comes with real hardware.
+Boots in QEMU (aarch64 virt; build host is ARM, see build log) with
+two NICs (WAN + LAN), NAT between them, routerd handing out LAN
+leases via DHCP (gateway + DNS = itself, 192.168.50.1), answering
+DNS with blocklist filtering, and a status page. Proven end-to-end
+with a second client VM: lease obtained, blocked domain returns
+0.0.0.0, allowed domains resolve, LAN traffic NATs to the internet.
+No Wi-Fi yet — that comes with real hardware.
+
+Full details, evidence, caveats and review questions:
+[docs/BUILD-LOG-2026-12-25.md](docs/BUILD-LOG-2026-12-25.md)
+
+## Build the QEMU image
+
+Needs an aarch64 Linux host (or adapt the defconfig), Buildroot
+2026.02.3 LTS, and host tools (flex, bison, unzip, bc, libssl-dev,
+qemu-system-arm for the boot test):
+
+```sh
+mkdir -p ~/rust-router-build && cd ~/rust-router-build
+curl -LO https://buildroot.org/downloads/buildroot-2026.02.3.tar.xz
+tar xf buildroot-2026.02.3.tar.xz
+# place this repo at ~/rust-router-build/rust-router
+cd buildroot-2026.02.3
+make BR2_EXTERNAL=$HOME/rust-router-build/rust-router/buildroot-external \
+     rust_router_qemu_aarch64_defconfig
+make -j4
+# artifacts: output/images/Image, output/images/rootfs.ext4
+```
+
+Boot test (router VM + client VM, serial-console driven):
+
+```sh
+cp output/images/rootfs.ext2 /tmp/rootfs-client.ext4
+RUST_ROUTER_IMAGES=$PWD/output/images \
+RUST_ROUTER_CLIENT_ROOTFS=/tmp/rootfs-client.ext4 \
+python3 ~/rust-router-build/rust-router/scripts/qemu-boot-test.py
+```
+
+Note: QEMU virtio-mmio enumerates NICs in reverse order — in the
+boot-test script the LAN device is listed first so it lands on eth1
+and WAN on eth0, matching the overlay init scripts.
 
 ## Safety rule
 

@@ -14,6 +14,7 @@
 //!   ROUTERD_DHCP_POOL_START default 192.168.50.100
 //!   ROUTERD_DHCP_POOL_END   default 192.168.50.200
 //!   ROUTERD_DHCP_LEASE_SECS default 43200 (12h)
+//!   ROUTERD_DHCP_IFACE     default eth1 ("any" = no device bind)
 
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
@@ -423,9 +424,36 @@ fn handle_dhcp(
     }
 }
 
+/// Bind a socket to one network device (SO_BINDTODEVICE).
+/// Without this, broadcast DHCP replies leave via the default-route
+/// interface (WAN) instead of the LAN the client is on — found by the
+/// two-VM QEMU boot test, 2026-12-25. Std-only: setsockopt via libc,
+/// which is linked anyway; no external crate needed.
+#[cfg(target_os = "linux")]
+fn bind_to_device(sock: &UdpSocket, iface: &str) -> std::io::Result<()> {
+    use std::os::unix::io::AsRawFd;
+    extern "C" {
+        fn setsockopt(fd: i32, level: i32, name: i32, val: *const u8, len: u32) -> i32;
+    }
+    const SOL_SOCKET: i32 = 1;
+    const SO_BINDTODEVICE: i32 = 25;
+    let rc = unsafe {
+        setsockopt(sock.as_raw_fd(), SOL_SOCKET, SO_BINDTODEVICE,
+                   iface.as_ptr(), iface.len() as u32)
+    };
+    if rc == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
+}
+
 fn dhcp_loop(bind: &str, cfg: DhcpConfig, stats: Arc<Stats>) {
     let sock = UdpSocket::bind(bind).unwrap_or_else(|e| panic!("bind DHCP {bind}: {e}"));
     let _ = sock.set_broadcast(true);
+    let iface = env_or("ROUTERD_DHCP_IFACE", "eth1");
+    if iface != "any" {
+        match bind_to_device(&sock, &iface) {
+            Ok(()) => println!("routerd: DHCP bound to device {iface}"),
+            Err(e) => eprintln!("routerd: WARNING SO_BINDTODEVICE {iface}: {e} (replies may leave via wrong interface)"),
+        }
+    }
     println!(
         "routerd: DHCP listening on {bind}, pool {}-{}, lease {}s, gateway/DNS {}",
         cfg.pool_start, cfg.pool_end, cfg.lease_secs, cfg.lan_ip

@@ -3,14 +3,19 @@
 case "$1" in
   start)
     echo "rust-router: bringing up network"
+    ip link set lo up
     ip link set eth0 up
-    ip link set eth1 up
-    ip addr add 192.168.50.1/24 dev eth1 2>/dev/null
+    if ip link show eth1 >/dev/null 2>&1; then
+      ip link set eth1 up
+      ip addr add 192.168.50.1/24 dev eth1 2>/dev/null
+    else
+      echo "rust-router: WARNING no eth1 (LAN), continuing WAN-only"
+    fi
     udhcpc -i eth0 -b -q
     sysctl -w net.ipv4.ip_forward=1 >/dev/null
     nft add table inet nat 2>/dev/null
     nft add chain inet nat postrouting '{ type nat hook postrouting priority 100; }' 2>/dev/null
-    nft add rule inet nat postrouting oifname "eth0" masquerade 2>/dev/null
+    nft add rule inet nat postrouting oifname "eth0" masquerade || echo "rust-router: WARNING nft masquerade rule failed"
     ;;
   stop)
     ip addr del 192.168.50.1/24 dev eth1 2>/dev/null

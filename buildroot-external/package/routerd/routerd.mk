@@ -12,7 +12,8 @@ ROUTERD_LICENSE = MIT
 ROUTERD_DEPENDENCIES = host-rustc
 
 define ROUTERD_BUILD_CMDS
-	cd $(@D) && $(HOST_DIR)/bin/cargo build --release \
+	cd $(@D) && PATH=$(HOST_DIR)/bin:$$PATH RUSTC=$(HOST_DIR)/bin/rustc \
+		$(HOST_DIR)/bin/cargo build --release \
 		--target $(RUSTC_TARGET_NAME)
 endef
 

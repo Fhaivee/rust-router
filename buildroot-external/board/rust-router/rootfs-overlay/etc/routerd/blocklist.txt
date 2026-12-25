@@ -1,0 +1,4 @@
+# one domain per line; routerd also has a built-in seed list
+doubleclick.net
+googlesyndication.com
+googleadservices.com
